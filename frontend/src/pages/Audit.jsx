@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Shield, Clock, FileText, Cpu, AlertTriangle, CheckCircle, ArrowRight } from 'lucide-react';
+import { formatISTDateTime } from '../utils/date';
 
 const Audit = () => {
   const [logs, setLogs] = useState([]);
@@ -84,7 +85,7 @@ const Audit = () => {
                   <tr key={log.id} className="hover:bg-hover/10 transition-colors">
                     {/* Timestamp */}
                     <td className="py-4 px-5 font-mono text-muted whitespace-nowrap">
-                      {new Date(log.created_at).toLocaleString()}
+                      {formatISTDateTime(log.created_at)}
                     </td>
                     
                     {/* Session ID */}

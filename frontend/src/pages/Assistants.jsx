@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Plus, Check, Trash2, Settings, MessageSquare, Shield, Sparkles, X, ToggleLeft, ToggleRight, AlertTriangle, Server, BarChart2 } from 'lucide-react';
+import { formatISTDate, formatISTDateTime } from '../utils/date';
 
 const formatCost = (cost) => {
   const n = Number(cost) || 0;
@@ -530,7 +531,7 @@ const Assistants = () => {
                             { 
                               label: 'Last Updated', 
                               value: ast.updated_at 
-                                ? new Date(ast.updated_at).toLocaleDateString('en', {day:'numeric', month:'short', year:'numeric'})
+                                ? formatISTDate(ast.updated_at)
                                 : 'N/A'
                             }
                           ].map((row, rIdx) => (
@@ -593,7 +594,7 @@ const Assistants = () => {
                 </p>
                 {mode === 'edit' && lastUpdatedAt && (
                   <p className="text-[12px] text-secondary mt-1 font-medium">
-                    Last updated: {new Date(lastUpdatedAt).toLocaleDateString('en', {day:'numeric', month:'short', year:'numeric', hour:'2-digit', minute:'2-digit'})}
+                    Last updated: {formatISTDateTime(lastUpdatedAt)}
                   </p>
                 )}
               </div>

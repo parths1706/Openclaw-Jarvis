@@ -11,8 +11,10 @@ import {
   DollarSign,
   FileText,
   User,
-  Inbox
+  Inbox,
+  Trash2
 } from 'lucide-react';
+import { formatISTDateTime } from '../utils/date';
 
 const avatarColors = [
   'bg-emerald-600',
@@ -110,6 +112,39 @@ export default function Approvals() {
     } catch (err) {
       console.error(err);
       setToast({ type: 'error', text: 'Failed to action request' });
+    } finally {
+      setActioning(null);
+    }
+  };
+
+  const handleDelete = async (id) => {
+    if (!window.confirm("Are you sure you want to delete this approval request? This action cannot be undone and will revert any associated leave balance deductions.")) {
+      return;
+    }
+    
+    setActioning(id);
+    setToast(null);
+    try {
+      const res = await fetch(`http://localhost:5000/api/approvals/${id}`, {
+        method: 'DELETE'
+      });
+      const json = await res.json();
+      if (json.success) {
+        setToast({
+          type: 'success',
+          text: 'Request deleted successfully — balances reverted if applicable'
+        });
+        fetchApprovals();
+        
+        setTimeout(() => {
+          setToast(null);
+        }, 3000);
+      } else {
+        setToast({ type: 'error', text: json.message || 'Failed to delete request' });
+      }
+    } catch (err) {
+      console.error(err);
+      setToast({ type: 'error', text: 'Failed to delete request' });
     } finally {
       setActioning(null);
     }
@@ -253,36 +288,56 @@ export default function Approvals() {
                     <span className="font-mono">{approval.discord_channel}</span>
                   )}
                   <span>•</span>
-                  <span>{new Date(approval.created_at).toLocaleString()}</span>
+                  <span>{formatISTDateTime(approval.created_at)}</span>
                 </div>
               </div>
 
               {/* BOTTOM ACTIONS */}
               {approval.status === 'pending' && (
-                <div className="border-t border-customBorder/60 pt-4 flex gap-2">
+                <div className="border-t border-customBorder/60 pt-4 flex justify-between items-center">
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => handleAction(approval.id, 'approved')}
+                      disabled={actioning === approval.id}
+                      className="flex items-center gap-1 bg-[#059669] hover:bg-[#047857] disabled:opacity-50 text-white text-xs font-bold py-1.5 px-4 rounded-lg cursor-pointer transition-colors shadow"
+                    >
+                      {actioning === approval.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
+                      Approve
+                    </button>
+                    <button
+                      onClick={() => handleAction(approval.id, 'rejected')}
+                      disabled={actioning === approval.id}
+                      className="flex items-center gap-1 bg-transparent border border-[#DC2626] hover:bg-[#DC2626]/10 text-[#EF4444] text-xs font-bold py-1.5 px-4 rounded-lg cursor-pointer transition-colors"
+                    >
+                      {actioning === approval.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <X className="h-3.5 w-3.5" />}
+                      Reject
+                    </button>
+                  </div>
                   <button
-                    onClick={() => handleAction(approval.id, 'approved')}
+                    onClick={() => handleDelete(approval.id)}
                     disabled={actioning === approval.id}
-                    className="flex items-center gap-1 bg-[#059669] hover:bg-[#047857] disabled:opacity-50 text-white text-xs font-bold py-1.5 px-4 rounded-lg cursor-pointer transition-colors shadow"
+                    className="flex items-center gap-1 bg-transparent hover:bg-red-500/10 text-red-500 hover:text-red-600 text-xs font-bold py-1.5 px-3 rounded-lg cursor-pointer transition-colors"
+                    title="Delete Request"
                   >
-                    {actioning === approval.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Check className="h-3.5 w-3.5" />}
-                    Approve
-                  </button>
-                  <button
-                    onClick={() => handleAction(approval.id, 'rejected')}
-                    disabled={actioning === approval.id}
-                    className="flex items-center gap-1 bg-transparent border border-[#DC2626] hover:bg-[#DC2626]/10 text-[#EF4444] text-xs font-bold py-1.5 px-4 rounded-lg cursor-pointer transition-colors"
-                  >
-                    {actioning === approval.id ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <X className="h-3.5 w-3.5" />}
-                    Reject
+                    <Trash2 className="h-3.5 w-3.5" />
+                    <span>Delete</span>
                   </button>
                 </div>
               )}
 
               {/* ACTIONED FOOTER */}
               {approval.status !== 'pending' && (
-                <div className="border-t border-customBorder/60 pt-3 text-[11px] text-[#94A3B8] italic">
-                  ✓ Actioned by {approval.actioned_by || 'Admin'} on {new Date(approval.actioned_at).toLocaleString()}
+                <div className="border-t border-customBorder/60 pt-3 flex justify-between items-center text-[11px] text-[#94A3B8] italic">
+                  <span>✓ Actioned by {approval.actioned_by || 'Admin'} on {formatISTDateTime(approval.actioned_at)}</span>
+                  <button
+                    onClick={() => handleDelete(approval.id)}
+                    disabled={actioning === approval.id}
+                    className="flex items-center gap-1 bg-transparent hover:bg-red-500/10 text-red-400 hover:text-red-500 text-[10px] font-bold py-1 px-2.5 rounded transition-colors cursor-pointer not-italic shadow-none"
+                    title="Delete Request"
+                  >
+                    <Trash2 className="h-3 w-3" />
+                    <span>Delete</span>
+                  </button>
                 </div>
               )}
             </div>

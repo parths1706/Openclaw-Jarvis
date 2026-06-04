@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Bot, MessageSquare, Loader2, Send, Users, Zap, Plug, Server, CheckSquare, BookOpen, CreditCard, FileText, BarChart2, Shield, UserCog, Building, FileSearch, Trash2, Settings, Plus, Edit2, Upload, Activity, Bell } from 'lucide-react';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
+import { formatISTTime } from '../utils/date';
 
 const formatCost = (cost) => {
   const n = Number(cost) || 0;
@@ -436,7 +437,7 @@ export default function Dashboard() {
                   ? 'bg-emerald-500/10 text-emerald-400 border-emerald-500/25' 
                   : 'bg-amber-500/10 text-amber-400 border-amber-500/25'
               }`}>
-                API KEY: {stats?.monthly?.api_key_status?.masked_key} ({stats?.monthly?.api_key_status?.key_type === 'paid' ? 'Paid' : 'Free'})
+                API KEY: ACTIVE ({stats?.monthly?.api_key_status?.key_type === 'paid' ? 'Paid' : 'Free'})
               </span>
             ) : (
               <span className="px-2 py-0.5 bg-red-500/10 text-red-400 border border-red-500/25 rounded text-[10px] font-bold select-none">
@@ -446,7 +447,7 @@ export default function Dashboard() {
           </div>
           <div className="text-[11px] mt-1.5 font-medium" style={{ color: 'var(--text-secondary)' }}>
             {chatMessages.length > 0 ? (
-              `Last message: ${new Date(chatMessages[chatMessages.length - 1].timestamp).toLocaleTimeString('en', {hour:'2-digit', minute:'2-digit'})}`
+              `Last message: ${formatISTTime(chatMessages[chatMessages.length - 1].timestamp)}`
             ) : (
               "No messages yet"
             )}
@@ -749,7 +750,7 @@ export default function Dashboard() {
           >
             <div className="flex justify-between items-center">
               <div>
-                <h3 className="text-sm font-bold text-white">Recent Activity</h3>
+                <h3 className="text-sm font-bold text-primary">Recent Activity</h3>
                 <p className="text-[11px] mt-0.5" style={{ color: 'var(--text-secondary)' }}>Configuration and chat events</p>
               </div>
               <div 
@@ -850,7 +851,7 @@ export default function Dashboard() {
                         </div>
                       </div>
                       <span className="text-[10px] whitespace-nowrap text-right" style={{ color: 'var(--text-tertiary)' }}>
-                        {new Date(log.created_at).toLocaleTimeString('en', {hour:'2-digit', minute:'2-digit'})}
+                        {formatISTTime(log.created_at)}
                       </span>
                     </div>
                   );
@@ -872,7 +873,7 @@ export default function Dashboard() {
           >
             <div>
               <div className="flex justify-between items-center mb-1">
-                <h3 className="text-sm font-bold text-white">Cost Breakdown</h3>
+                <h3 className="text-sm font-bold text-primary">Cost Breakdown</h3>
                 <span 
                   className="text-[10px] uppercase font-bold px-2 py-0.5 rounded border"
                   style={{
@@ -958,7 +959,7 @@ export default function Dashboard() {
             <div className="flex justify-between items-start">
               <div>
                 <div className="flex items-center gap-2">
-                  <h3 className="text-sm font-bold text-white">Test {activeAssistant?.assistant_name}</h3>
+                  <h3 className="text-sm font-bold text-primary">Test {activeAssistant?.assistant_name}</h3>
                   {activeAssistant?.language && (
                     <span 
                       style={{
@@ -989,7 +990,7 @@ export default function Dashboard() {
                   borderRadius: '6px',
                   cursor: 'pointer'
                 }}
-                className="flex items-center gap-1 hover:text-white hover:border-customBorder transition-all"
+                className="flex items-center gap-1 hover:text-primary hover:border-customBorder transition-all"
               >
                 <Trash2 size={12} /> Clear
               </button>
@@ -1043,7 +1044,7 @@ export default function Dashboard() {
                         }`}
                         style={{ color: 'var(--text-tertiary)' }}
                       >
-                        {new Date(msg.timestamp).toLocaleTimeString('en', {hour:'2-digit', minute:'2-digit'})}
+                        {formatISTTime(msg.timestamp)}
                       </span>
                     )}
                   </div>
@@ -1094,7 +1095,7 @@ export default function Dashboard() {
                       whiteSpace: 'nowrap',
                       flexShrink: 0
                     }}
-                    className="hover:bg-hover hover:text-white hover:border-[#7C3AED] transition-all duration-150"
+                    className="hover:bg-hover hover:text-primary hover:border-[#7C3AED] transition-all duration-150"
                   >
                     {suggestion}
                   </button>

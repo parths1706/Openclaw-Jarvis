@@ -233,7 +233,12 @@ const initDiscordBots = async () => {
       }
     });
 
-    await fridayClient.login(process.env.FRIDAY_DISCORD_TOKEN);
+    const fridayToken = process.env.FRIDAY_DISCORD_TOKEN || process.env.DISCORD_BOT_TOKEN;
+    if (!fridayToken) {
+      console.warn('[DISCORD SKIP] Friday connection skipped: No token provided in env.');
+    } else {
+      await fridayClient.login(fridayToken);
+    }
   } catch (err) {
     console.error('[DISCORD FAIL] Friday connection failed:', err.message);
   }
@@ -273,7 +278,12 @@ const initDiscordBots = async () => {
       }
     });
 
-    await neoClient.login(process.env.NEO_DISCORD_TOKEN);
+    const neoToken = process.env.NEO_DISCORD_TOKEN;
+    if (!neoToken) {
+      console.warn('[DISCORD SKIP] Neo connection skipped: No token provided in env.');
+    } else {
+      await neoClient.login(neoToken);
+    }
   } catch (err) {
     console.error('[DISCORD FAIL] Neo connection failed:', err.message);
   }

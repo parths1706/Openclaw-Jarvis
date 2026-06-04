@@ -14,6 +14,7 @@ import {
   XCircle,
   AlertCircle
 } from 'lucide-react';
+import { formatISTDateTime } from '../utils/date';
 
 const iconMap = {
   discord: { comp: MessageSquare, color: '#0D9488' },
@@ -209,7 +210,7 @@ export default function Integrations() {
                   )}
                   {integration.last_checked && (
                     <span className="text-[10px] text-muted block">
-                      Last Connection Scan: {new Date(integration.last_checked).toLocaleString()}
+                      Last Connection Scan: {formatISTDateTime(integration.last_checked)}
                     </span>
                   )}
 

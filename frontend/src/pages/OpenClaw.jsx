@@ -15,6 +15,7 @@ import {
   MessageSquare,
   Clock
 } from 'lucide-react';
+import { formatISTTime } from '../utils/date';
 
 export default function OpenClaw() {
   const [config, setConfig] = useState({ instance_url: '', status: 'disconnected', last_ping: null, version: '' });
@@ -105,7 +106,7 @@ export default function OpenClaw() {
           setTerminalLines(prev => [
             ...prev,
             {
-              timestamp: new Date().toLocaleTimeString(),
+              timestamp: formatISTTime(new Date()),
               type: item.type,
               text: item.text
             }
@@ -122,7 +123,7 @@ export default function OpenClaw() {
             return [
               ...filtered,
               {
-                timestamp: new Date().toLocaleTimeString(),
+                timestamp: formatISTTime(new Date()),
                 type: 'system',
                 text: '[ IDLE ] Waiting for incoming Discord messages...',
                 isIdle: true
@@ -159,7 +160,7 @@ export default function OpenClaw() {
             setTerminalLines(prev => [
               ...prev,
               {
-                timestamp: new Date().toLocaleTimeString(),
+                timestamp: formatISTTime(new Date()),
                 type: 'event',
                 text: `Message processed — ${latestLog.llm_model || 'Unknown model'} — ${(Number(latestLog.token_count_input) || 0) + (Number(latestLog.token_count_output) || 0)} tokens`
               }
@@ -391,7 +392,7 @@ export default function OpenClaw() {
               <div>
                 <span>Last scan:</span>
                 <p className="text-primary font-mono mt-0.5">
-                  {config.last_ping ? new Date(config.last_ping).toLocaleTimeString() : 'Never'}
+                  {config.last_ping ? formatISTTime(config.last_ping) : 'Never'}
                 </p>
               </div>
               <div>
@@ -500,11 +501,11 @@ export default function OpenClaw() {
                     </div>
                     <div style={{ backgroundColor: 'var(--bg-input)', border: '1px solid var(--border-default)', borderRadius: '6px', padding: '4px 10px', fontSize: '10px' }}>
                       <span style={{ color: 'var(--text-secondary)' }}>WORKERS </span>
-                      <span style={{ color: '#FFFFFF', fontWeight: 'bold' }}>2</span>
+                      <span style={{ color: 'var(--text-primary)', fontWeight: 'bold' }}>2</span>
                     </div>
                     <div style={{ backgroundColor: 'var(--bg-input)', border: '1px solid var(--border-default)', borderRadius: '6px', padding: '4px 10px', fontSize: '10px' }}>
                       <span style={{ color: 'var(--text-secondary)' }}>CHANNELS </span>
-                      <span style={{ color: '#FFFFFF', fontWeight: 'bold' }}>4</span>
+                      <span style={{ color: 'var(--text-primary)', fontWeight: 'bold' }}>4</span>
                     </div>
                     <div style={{ backgroundColor: 'var(--bg-input)', border: '1px solid var(--border-default)', borderRadius: '6px', padding: '4px 10px', fontSize: '10px' }}>
                       <span style={{ color: 'var(--text-secondary)' }}>LATENCY </span>
@@ -563,7 +564,7 @@ export default function OpenClaw() {
                   <div className="flex items-center justify-between mb-1">
                     <MessageSquare size={14} color="var(--info)" />
                   </div>
-                  <span style={{ color: '#FFFFFF', fontSize: '12px', fontWeight: 'bold' }}>#hr-assistant · #accounting</span>
+                  <span style={{ color: 'var(--text-primary)', fontSize: '12px', fontWeight: 'bold' }}>#hr-assistant · #accounting</span>
                   <span style={{ color: 'var(--text-secondary)', fontSize: '10px' }}>Discord Channels</span>
                 </div>
 
@@ -572,8 +573,8 @@ export default function OpenClaw() {
                   <div className="flex items-center justify-between mb-1">
                     <Clock size={14} color="var(--text-secondary)" />
                   </div>
-                  <span style={{ color: '#FFFFFF', fontSize: '12px', fontWeight: 'bold' }}>
-                    {config.last_ping ? new Date(config.last_ping).toLocaleTimeString() : 'Just now'}
+                  <span style={{ color: 'var(--text-primary)', fontSize: '12px', fontWeight: 'bold' }}>
+                    {config.last_ping ? formatISTTime(config.last_ping) : 'Just now'}
                   </span>
                   <span style={{ color: 'var(--text-secondary)', fontSize: '10px' }}>Last Ping</span>
                 </div>

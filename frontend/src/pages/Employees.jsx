@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Users, UserPlus, Mail, Calendar, Hash, Award, CheckCircle2, Clock3 } from 'lucide-react';
+import { formatISTDate } from '../utils/date';
 
 const Employees = () => {
   const [employees, setEmployees] = useState([]);
@@ -199,11 +200,11 @@ const Employees = () => {
                     </div>
                     <div className="flex items-center gap-2 text-secondary">
                       <Calendar className="h-3.5 w-3.5 shrink-0 text-muted" />
-                      <span>Joined: {new Date(emp.join_date).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })}</span>
+                      <span>Joined: {formatISTDate(emp.join_date)}</span>
                     </div>
                     <div className="flex items-center gap-2 text-secondary">
                       <Award className="h-3.5 w-3.5 shrink-0 text-muted" />
-                      <span>Probation Ends: {new Date(emp.probation_end_date).toLocaleDateString(undefined, { year: 'numeric', month: 'short', day: 'numeric' })}</span>
+                      <span>Probation Ends: {formatISTDate(emp.probation_end_date)}</span>
                     </div>
                   </div>
                 </div>

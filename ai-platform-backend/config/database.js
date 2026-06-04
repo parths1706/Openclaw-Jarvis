@@ -446,7 +446,8 @@ async function runMigrations(db) {
 
   try {
     const aCount = await db.get('SELECT COUNT(*) as count FROM approvals');
-    if (aCount.count === 0) {
+    // Disabled seeding to prevent deleted approvals from reappearing on server reload
+    if (false && aCount.count === 0) {
       await db.run(`
         INSERT INTO approvals (assistant_id, employee_name, employee_discord_id, request_type, request_detail, status, discord_channel, created_at)
         VALUES (1, 'Jan Vermeersch', 'jan#1234', 'leave', 'Requesting 3 days leave from June 10-12 for family event.', 'pending', '#hr-assistant', datetime('now', '-2 hours'))
@@ -507,7 +508,7 @@ async function runMigrations(db) {
       console.log('[DB Migrate] Seeded employee Parth Patel');
     } else {
       await db.run(`
-        UPDATE employees SET is_on_probation = 0, join_date = '2026-03-01', probation_end_date = '2026-05-31', cl_balance = 8, sl_balance = 4, el_balance = 2
+        UPDATE employees SET is_on_probation = 0, join_date = '2026-03-01', probation_end_date = '2026-05-31'
         WHERE discord_id = '1511304513062047845'
       `);
       console.log('[DB Migrate] Updated employee Parth Patel to bypass probation');
@@ -522,7 +523,7 @@ async function runMigrations(db) {
       console.log('[DB Migrate] Seeded employee Dinal');
     } else {
       await db.run(`
-        UPDATE employees SET is_on_probation = 0, join_date = '2026-03-01', probation_end_date = '2026-05-31', cl_balance = 8, sl_balance = 4, el_balance = 2
+        UPDATE employees SET is_on_probation = 0, join_date = '2026-03-01', probation_end_date = '2026-05-31'
         WHERE discord_id = '1508762817015189514'
       `);
       console.log('[DB Migrate] Updated employee Dinal to bypass probation');
@@ -537,7 +538,7 @@ async function runMigrations(db) {
       console.log('[DB Migrate] Seeded employee Chaitanya');
     } else {
       await db.run(`
-        UPDATE employees SET is_on_probation = 0, join_date = '2026-03-01', probation_end_date = '2026-05-31', cl_balance = 8, sl_balance = 4, el_balance = 2
+        UPDATE employees SET is_on_probation = 0, join_date = '2026-03-01', probation_end_date = '2026-05-31'
         WHERE discord_id = '1511302229557117000'
       `);
       console.log('[DB Migrate] Updated employee Chaitanya to bypass probation');

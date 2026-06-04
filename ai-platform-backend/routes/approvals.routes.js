@@ -209,4 +209,72 @@ router.put('/:id/action', async (req, res) => {
   }
 });
 
+// DELETE /api/approvals/:id
+router.delete('/:id', async (req, res) => {
+  try {
+    const db = await getDb();
+    const approvalId = parseInt(req.params.id);
+
+    const approval = await db.get('SELECT * FROM approvals WHERE id = ?', [approvalId]);
+    if (!approval) {
+      return res.status(404).json({ success: false, message: 'Approval request not found.' });
+    }
+
+    // Revert balance deduction if the request was approved
+    if (approval.status === 'approved') {
+      const leaveRecords = await db.all('SELECT * FROM leave_records WHERE approval_id = ?', [approvalId]);
+      
+      for (const record of leaveRecords) {
+        const employee = await db.get('SELECT * FROM employees WHERE id = ?', [record.employee_id]);
+        if (employee) {
+          let updates = [];
+          let params = [];
+
+          if (record.leave_type === 'cl') {
+            updates.push('cl_used = ?, cl_balance = ?');
+            params.push(Math.max(0, employee.cl_used - record.days_count), employee.cl_balance + record.days_count);
+          } else if (record.leave_type === 'sl') {
+            updates.push('sl_used = ?, sl_balance = ?');
+            params.push(Math.max(0, employee.sl_used - record.days_count), employee.sl_balance + record.days_count);
+          } else if (record.leave_type === 'el') {
+            updates.push('el_used = ?, el_balance = ?');
+            params.push(Math.max(0, employee.el_used - record.days_count), employee.el_balance + record.days_count);
+          }
+
+          if (updates.length > 0) {
+            params.push(employee.id);
+            await db.run(`
+              UPDATE employees SET 
+                ${updates.join(', ')},
+                updated_at = CURRENT_TIMESTAMP
+              WHERE id = ?
+            `, params);
+          }
+        }
+      }
+
+      // Delete leave records
+      await db.run('DELETE FROM leave_records WHERE approval_id = ?', [approvalId]);
+    }
+
+    // Delete the approval request
+    await db.run('DELETE FROM approvals WHERE id = ?', [approvalId]);
+
+    // Log the activity
+    try {
+      const actionDetail = `${approval.employee_name} - ${approval.request_type} (Deleted)`;
+      await db.run(
+        `INSERT INTO activity_log (assistant_id, tenant_id, action_type, action_detail, performed_by) VALUES (?, 1, 'approval_deleted', ?, 'admin')`,
+        [approval.assistant_id || 1, actionDetail]
+      );
+    } catch (logErr) {
+      console.error('[DB Log Error] Failed to write deleted activity log:', logErr);
+    }
+
+    res.json({ success: true, message: 'Approval request deleted successfully.' });
+  } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
 module.exports = router;
