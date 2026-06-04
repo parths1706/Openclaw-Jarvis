@@ -1,0 +1,31 @@
+◇ injected env (9) from .env // tip: ⌘ custom filepath { path: '/custom/path/.env' }
+[DB] Running scaling migrations...
+[DB Migrate] Created employees table
+[DB Migrate] Created leave_records table
+[DB] Scaling migrations complete.
+[Discord Manager] Launching individual bot connections...
+[32m[SERVER] Running on http://localhost:5000[0m
+[36m[ROUTES][0m
+  GET  /health
+  GET  /api/assistant/config
+  POST /api/assistant/config
+  POST /api/chat/message
+  GET  /api/chat/logs
+  GET  /api/training
+  POST /api/training
+  PUT  /api/training/:id
+  DELETE /api/training/:id
+  GET  /api/assistants
+  GET  /api/assistants/:id
+  POST /api/assistants
+  PUT  /api/assistants/:id
+  DELETE /api/assistants/:id
+  GET  /api/dashboard/stats
+  GET  /api/dashboard/channels
+  GET  /api/audit
+  POST /api/upload/extract-rules
+  POST /api/upload/save-rules
+[DISCORD SUCCESS] Friday is ONLINE as Friday#6319
+(node:67695) DeprecationWarning: The ready event has been renamed to clientReady to distinguish it from the gateway READY event and will only emit under that name in v15. Please use clientReady instead.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+[DISCORD SUCCESS] Neo is ONLINE as Neo#5746
